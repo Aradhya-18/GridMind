@@ -6,7 +6,9 @@ At 6 PM, today’s electricity peak can still change. How accurately can we pred
 
 On 476 matched test days, **linear regression reduced the average forecast error by 2.23%** relative to persistence. Random Forest increased it by 22.78%. On high-load days, persistence was more accurate than either model. That change in ranking motivated a closer look at when more complex forecasts help.
 
-[Final evaluation](reports/final_evaluation.md) · [Research log](docs/research_log.md) · [Prospective trial](docs/prospective_trial.md) · [Reproduction guide](#reproducing-the-research)
+How much uncertainty should accompany a forecast? The **90% persistence interval covered 432 of 476 peaks**. Its average width was 3,073 MW. A 90-day prospective trial is testing how these methods perform with real report arrival times.
+
+[Final evaluation](reports/final_evaluation.md) · [Uncertainty and risk](reports/final_risk_analysis.md) · [Trial progress](#prospective-trial) · [Research log](docs/research_log.md) · [Reproduction guide](#reproducing-the-research)
 
 ## What the grid supplied
 
@@ -51,10 +53,28 @@ For each date, I ranked persistence’s available absolute errors from the previ
 
 | Target coverage | Observed coverage on 476 test days | Average full width | Coverage on 306 high-load days |
 |---|---:|---:|---:|
-| 80% | 81.51% | 2,132 MW | 87.91% |
-| 95% | 94.12% | 3,932 MW | 97.39% |
+| 80% | 81.51% (388/476) | 2,132 MW | 87.91% |
+| 90% | 90.76% (432/476) | 3,073 MW | 95.10% |
+| 95% | 94.12% (448/476) | 3,932 MW | 97.39% |
 
-The wider interval covered 448 of 476 peaks. Its average span of nearly 4,000 MW illustrates why coverage alone is an incomplete measure of usefulness. [Interval method](reports/persistence_uncertainty.md) · [Final interval results](reports/final_persistence_interval_results.csv)
+Moving from 80% to 90% captured **44 additional peaks** and widened the interval by an average of 940 MW. On the 628 matched validation dates, the 90% interval covered 89.81% of peaks with an average width of 2,631 MW. Coverage stayed close to its target on the final dates, but the range needed to cover those peaks grew wider. Changes in load patterns can affect future coverage.
+
+The 90% interval and risk analysis extend the earlier 80% and 95% evaluation on the same historical period. I kept the rules fixed throughout scoring. [Validation results](reports/uncertainty_results.csv) · [Original 80% and 95% results](reports/final_persistence_interval_results.csv) · [Final 80% and 90% results](reports/final_uncertainty_results.csv)
+
+### How often did peaks exceed a high-load threshold?
+
+For each day, I added each available past error (measured peak minus forecast) to the persistence forecast. The **scenario share** is the fraction of those possible peaks above a threshold. To check calibration, I compared the average share with how often the measured peak actually crossed that threshold.
+
+| Threshold | Mean scenario share | Observed rate on 476 matched dates |
+|---|---:|---:|
+| Final development threshold, 13,784 MW | 64.47% | 64.29% (306 days) |
+| Earlier validation threshold, 11,840.5 MW | 87.70% | 88.87% (423 days) |
+| Same season over the preceding three years, 90th percentile | 39.43% | 39.71% (189 days) |
+| Illustrative capacity, 15,000 MW | 47.88% | 47.27% (225 days) |
+
+The two fixed thresholds came from the 90th percentile of eligible loads through 2022 and 2020 respectively. As load grew, even the seasonal threshold was exceeded on nearly four in ten days.
+
+**The overall averages hide calibration gaps.** On the 31 days when the capacity scenario share fell between 60% and 80%, it averaged 74.78%. The peak crossed 15,000 MW on only 20 of those days (64.52%). These small groups limit confidence in daily probabilities. The 15,000 MW line is hypothetical. Estimating actual shortage risk would require verified available supply and a measure of demand including unmet load. [Risk analysis](reports/final_risk_analysis.md) · [Calibration by band](reports/final_risk_calibration.csv)
 
 ## Follow-up research on rapid changes
 
@@ -77,7 +97,15 @@ A large change was a daily move of at least 622.2 MW in either direction, based 
 
 The 90-day trial runs from **14 December 2026 to 13 March 2027**. GridMind records when each official load report and named weather forecast arrives, saves each prediction before the deadline and records missed issues. It compares persistence with an experimental Jaipur temperature regression trained using historical weather. [Trial protocol](docs/prospective_trial.md) · [Grid-India daily reports](https://grid-india.in/en/reports/daily-psp-report)
 
-**Snapshot as of 15 December 2026.** For 14 December, Rajasthan’s measured peak was 17,832 MW. Persistence overpredicted by 735 MW and the Jaipur model by 32 MW. Both missed the 15 December issuance, and both forecasts for 16 December were recorded before cutoff. One scored day is insufficient to rank the models. The trial will also track how often forecasts arrive on time. [Trial records and outcomes](docs/research_log.md)
+**Progress as of 15 December 2026** · Two paired forecasts issued, one measured outcome and one missed deadline.
+
+| Target date | Status | Result |
+|---|---|---|
+| 14 Dec | Scored | Rajasthan supplied a peak of 17,832 MW. Persistence overpredicted by 735 MW and the Jaipur model by 32 MW. |
+| 15 Dec | Missed | Neither forecast was issued by the deadline. The gap remains in the record. |
+| 16 Dec | Issued before cutoff | Persistence predicted 17,832 MW and Jaipur predicted 17,191 MW. The outcome is pending. |
+
+One scored day is insufficient to rank the models. The trial has **1 of the 30 verified errors** required to issue persistence intervals and risk scenarios. Coverage, width and calibration remain pending. The seasonal scenario also requires three years of verified same-season reports. Each successful collection refreshes the scores using the first received outcome and flags later revisions. Earlier forecasts remain unchanged. [Trial records and outcomes](docs/research_log.md)
 
 ## Reproducing the research
 
@@ -116,10 +144,14 @@ $python = ".\.venv\Scripts\python.exe"
 & $python scripts/05_analyze_persistence.py
 & $python scripts/06_train_ml.py
 & $python scripts/06_train_changes.py
+& $python scripts/10_evaluate_uncertainty.py --capacity-mw 15000
+& $python scripts/10_final_uncertainty.py
 & $python -m pytest -q
 ```
 
-The full test suite checks generated datasets and fitted pipelines. The historical final evaluation has already been used. Any further model selection requires fresh independent observations. The trial guide covers collecting time-stamped inputs and issuing live forecasts.
+The uncertainty scripts use the prepared electricity data and the archived [test predictions](reports/test_predictions.csv). The capacity option applies to validation. The final script keeps the published thresholds fixed. The full test suite checks generated datasets and fitted pipelines. Any further model selection requires fresh independent observations.
+
+With a local trial ledger, run `python scripts/11_prospective_trial.py score` to refresh the summaries from saved receipts. The [trial guide](docs/prospective_trial.md) covers collecting time-stamped inputs and issuing live forecasts.
 
 </details>
 

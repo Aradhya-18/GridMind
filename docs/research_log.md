@@ -123,3 +123,25 @@ Ran scripts/06_train_changes.py with 2,016 training rows and the 628 matched 202
 ## GitHub repository setup
 
 Created the private [GridMind repository](https://github.com/Aradhya-18/GridMind) and linked the local project to origin. The full project test suite passed all 50 tests in 24.21 seconds. Git excludes the local environment, raw and processed data, credentials and fitted model files.
+
+## 2026-12-15 — Persistence uncertainty and high-load scenarios
+
+Ran `python scripts/10_evaluate_uncertainty.py` using 365 days of past errors through D−2. On 713 measured validation dates in 2021–2022, the 80% and 90% intervals covered 78.26% and 89.48% with mean widths of 1,787.7 and 2,612.6 MW. Seventeen missing peaks were left unscored. No final test outcomes were used.
+
+Compared the training 90th percentile (11,840.5 MW), a trailing seasonal reference and a hypothetical 15,000 MW capacity. Differences between scenario shares and observed frequencies within bands limit probability claims. See [risk analysis](../reports/risk_analysis.md).
+
+All 19 tests in test_risk.py, test_uncertainty.py and test_train_baselines.py passed. Verified unchanged central forecasts and 80% endpoints against the prior validation file on all 730 dates and checked scenario bounds and ordering for the two fixed limits.
+
+## 2026-12-15 — Frozen final uncertainty evaluation
+
+Ran `python scripts/10_final_uncertainty.py` through April 28, 2024. On 476 matched dates, 80% and 90% intervals covered 81.51% and 90.76% with mean widths of 2,132.3 and 3,072.6 MW. The 80% results agree with the prior evaluation. Compared both frozen high-load lines, the seasonal line and illustrative capacity without retuning. See [final calibration and limitations](../reports/final_risk_analysis.md). All 21 targeted tests passed across final uncertainty, risk, uncertainty and baseline training.
+
+## 2026-12-15 — Prospective persistence uncertainty
+
+Extended the existing collect and issue commands to refresh [trial uncertainty tracking](prospective_trial.md) and ran `python scripts/11_prospective_trial.py score`. Two forecasts were issued, December 15 was missed and the December 14 peak of 17,832 MW yielded one signed residual of −735 MW. The December 16 outcome is pending. No intervals or scenario shares were issued. Coverage, mean width and calibration remain undefined until forecasts qualify and outcomes arrive. No previous issue was rewritten. The seasonal reference lacks three years of verified same-season receipts.
+
+All 23 targeted trial, uncertainty, final uncertainty and risk tests passed using a project-local pytest temporary directory after the default temporary directory failed.
+
+## 2026-12-15 — GitHub research summary
+
+Updated the README with final interval widths and coverage, calibration by threshold, the illustrative capacity limitation and a dated prospective trial snapshot. Checked the figures against the historical score tables and local trial ledger. The full test suite passed all 69 tests.

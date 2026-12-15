@@ -4,16 +4,18 @@ import argparse
 from datetime import date, datetime, timedelta
 from hashlib import sha256
 import json
-from math import ceil, isfinite
+from math import isfinite
 from pathlib import Path
 import sys
 
 import joblib
+import pandas as pd
 import requests
 import xlrd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+from trial_risk import calibration, issued_records, score, snapshot, summary
 from forecast_weather import IST, UTC, cutoff, issue_prediction
 
 START = date(2026, 12, 14)
@@ -95,20 +97,20 @@ def known_reports(now):
     return known
 
 
-def intervals(day, point, known):
-    errors = []
-    for path in TRIAL.glob("????-??-??.json"):
-        prior = date.fromisoformat(path.stem)
-        if day-366*DELTA <= prior <= day-2*DELTA and prior in known:
-            forecast = json.loads(path.read_text())["persistence_mw"]
-            actual = min(known[prior], key=lambda item: item[0])[1]["peak_met_raw_mw"]
-            errors.append(abs(actual-forecast))
-    errors.sort()
-    result = {}
-    for level in (80, 95):
-        radius = errors[ceil((len(errors)+1)*level/100)-1] if len(errors) >= 30 else None
-        result[str(level)] = [point-radius, point+radius] if radius is not None else None
-    return len(errors), result
+def refresh():
+    now = datetime.now(UTC)
+    known = known_reports(now)
+    records = dict(issued_records(TRIAL, START, END, now))
+    rows = [score(day, item, known) for day, item in records.items()]
+    missed = [str(START+i*DELTA) for i in range(90)
+              if START+i*DELTA not in records and cutoff(START+i*DELTA) <= now]
+    text = (f"As of {now.isoformat()}\nMissed issues: {', '.join(missed) or 'none'}\n"
+            + summary(rows))
+    TRIAL.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame(rows).to_csv(TRIAL / "uncertainty_daily.csv", index=False)
+    pd.DataFrame(calibration(rows)).to_csv(TRIAL / "risk_calibration.csv", index=False)
+    (TRIAL / "uncertainty_summary.txt").write_text(text + "\n", encoding="utf-8")
+    print(text)
 
 
 def issue(day):
@@ -125,10 +127,9 @@ def issue(day):
         raise ValueError("No verified load available")
     receipt_time, receipt = max(known[load_day], key=lambda item: item[0])
     point = receipt["peak_met_raw_mw"]
-    count, bounds = intervals(day, point, known)
+    risk = snapshot(day, point, known, issued_records(TRIAL, START, END, now))
     result = dict(target=str(day), cutoff_utc=cutoff(day).isoformat(), persistence_mw=point,
-                  load_age_days=(day-load_day).days, load=receipt, past_error_count=count,
-                  intervals_mw=bounds, forecast_mw=None)
+                  load_age_days=(day-load_day).days, load=receipt, forecast_mw=None, **risk)
     if load_day == day-2*DELTA:
         for age in (1, 2):
             weather = ROOT / f"data/raw/forecasts/trial_{day}_jaipur_{day-age*DELTA}.json"
@@ -157,10 +158,13 @@ def issue(day):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["collect", "issue"])
-    parser.add_argument("date", type=date.fromisoformat)
+    parser.add_argument("action", choices=["collect", "issue", "score"])
+    parser.add_argument("date", nargs="?", type=date.fromisoformat)
     args = parser.parse_args()
+    if (args.action == "score") != (args.date is None):
+        parser.error("Use collect DATE, issue DATE or score")
     if args.action == "collect":
         print(collect(args.date))
-    else:
+    elif args.action == "issue":
         issue(args.date)
+    refresh()
