@@ -1,70 +1,126 @@
 # GridMind
 
-GridMind's research question is whether today's information can predict Rajasthan's peak electricity load tomorrow. Peak load is the highest demand recorded during a day. If the source measures demand in megawatts (MW), the daily peak is also in MW.
+**Day-ahead electricity forecasting for Rajasthan, India**
 
-The project includes daily electricity preparation and historical weather collection. Later stages will study weather and calendar effects, then uncertainty, high-load risk and economic optimisation.
+At 6 PM, today’s electricity peak can still change. How accurately can we predict tomorrow’s peak using the reports already available? GridMind tests that question against a simple rule called **persistence**, which copies the latest complete daily peak.
 
-## Collect historical weather
+On 476 matched test days, **linear regression reduced the average forecast error by 2.23%** relative to persistence. Random Forest increased it by 22.78%. On high-load days, persistence was more accurate than either model. That change in ranking motivated a closer look at when more complex forecasts help.
 
-With the cleaned electricity calendar in place, run `.\.venv\Scripts\python scripts/02_download_weather.py` from GridMind. It derives the start and end dates from that calendar, downloads six ERA5 city CSVs sequentially, validates their date coverage and units, and builds `data/processed/weather_combined.csv` and `reports/weather_data_audit.md`. Each successful city download is reusable if the run is interrupted.
+[Final evaluation](reports/final_evaluation.md) · [Research log](docs/research_log.md) · [Prospective trial](docs/prospective_trial.md) · [Reproduction guide](#reproducing-the-research)
 
-For manual collection, run `.\.venv\Scripts\python scripts/02_download_weather.py --urls`. Open each printed URL in a browser and save the CSV at its corresponding printed path. Keep the metadata lines and original encoding. Space downloads at least 35 seconds apart for the current date range. If the service reports a quota limit, wait until the limit resets. Run the collector again to validate the local files and combine them.
+## What the grid supplied
 
-## Project guide
+The target is Rajasthan’s **daily peak load met**, the highest power supplied during a local calendar day, measured in megawatts (MW). Supply constraints can leave some demand unmet. Adding the day’s maximum shortfall to its maximum supply would assume both occurred at the same time. The records lack the timestamps needed to establish that.
 
-| Path | Purpose |
-| --- | --- |
-| `data/raw/electricity/` | Original electricity records, kept exactly as received. |
-| `data/raw/weather/` | Original observations of weather that actually occurred. |
-| `data/raw/forecasts/` | Archived forecasts, with the time each forecast was issued. |
-| `data/processed/` | Future cleaned or combined copies of the data. |
-| `src/gridmind/` | Reusable Python code, starting with the package definition. |
-| `scripts/` | Commands to run from the project, including the environment check. |
-| `models/` | Locally saved models in later stages. |
-| `reports/` | Written findings. Put large generated outputs under `reports/generated/`. |
-| `notebooks/` | Future interactive investigations. |
-| `tests/` | Automated checks run by pytest. |
-| `docs/` | Project notes, including the dated research log. |
-| `.venv/` | Private copy of the project's Python environment on this computer. |
+![Monthly mean of Rajasthan’s daily peak load met from 2014 through 2022](reports/figures/monthly_peak.png)
 
-Git keeps small `.gitkeep` files so that empty folders survive a clone. The ignore rules keep data, local secrets and generated model files out of ordinary Git staging.
+The annual mean of daily peaks rose from 8,443 MW in 2014 to 13,480 MW in 2022. Even with that growth, peaks two days apart were closely related. Their correlation was 0.905 during validation, compared with 0.745 for peaks a week apart. This helps explain why copying a recent observation was competitive. [Exploratory analysis](reports/exploratory_analysis.md) · [Persistence investigation](reports/persistence_analysis.md)
 
-## Windows PowerShell setup
+## Research design
 
-Open PowerShell in GridMind. On a fresh checkout, create the environment with the installed Python 3.11.11 runtime. This machine's Python launcher identifies it by its Astral tag. On a computer with a standard Python 3.11 installation, the equivalent first command is `py -3.11 -m venv .venv`.
+**Data quality.** The electricity archive spans 4,136 calendar days from January 2013 through April 2024. I kept 243 missing targets blank and built a complete daily calendar so gaps could never shift a lag by one day. Some publisher corrections used later observations. I used original reports for load history and fitting, and the released quality-controlled peaks for historical scoring. [Electricity audit](reports/electricity_data_audit.md) · [Data dictionary](docs/data_dictionary.md)
+
+**Forecast timing.** For a Wednesday forecast issued by 6 PM IST on Tuesday, Monday is the latest complete day assumed available. Rolling averages end on Monday too. The historical files lack original delivery timestamps, so this is an assumption. Moving the latest eligible report back one more day raised validation error from 588.19 to 718.13 MW on the same dates. [Feature definitions](docs/feature_dictionary.md)
+
+**Weather.** I combined ERA5 estimates for Jaipur, Jodhpur, Kota, Bikaner, Udaipur and Ajmer with equal city weights. Experiments using the target day’s realised weather are labelled retrospective. The live trial requires a specific weather model run received before the forecast deadline. [Weather audit](reports/weather_data_audit.md) · [Forecast availability study](reports/operational_forecast_analysis.md)
+
+| Stage | Period | Method |
+|---|---|---|
+| Training | 2014–2020 | Fit on 2,016 eligible days. Select tree settings using expanding training windows that predict 2018, 2019 and 2020 in turn. Fit preprocessing inside each window. |
+| Validation | 2021–2022 | Advance the forecast date one day at a time with fixed model parameters. Compare all candidates on 628 shared dates. Missing targets excluded 17 days and incomplete histories excluded another 85. |
+| Final test | 1 Jan 2023 – 28 Apr 2024 | Freeze model choices, features, thresholds and metrics. Refit learned configurations on 2,644 eligible dates through 30 Dec 2022. Score the four day-ahead methods on 476 shared dates. |
+
+Persistence had the lowest mean absolute error in the original baseline comparison, **588.19 MW** versus **596.42 MW** for linear regression. I retained it as the reference for the final test and the prospective trial. [Baseline comparison](reports/baseline_analysis.md) · [Frozen evaluation protocol](docs/evaluation_protocol.md)
+
+## Final test results
+
+| Model | MAE (MW) | RMSE (MW) | MAPE | Bias (MW) |
+|---|---:|---:|---:|---:|
+| Linear regression | **640.69** | **954.26** | **4.69%** | −87.52 |
+| Persistence | 655.31 | 1,015.59 | 4.84% | −12.89 |
+| Random Forest | 804.60 | 1,125.09 | 5.71% | −174.75 |
+| Seasonal naive, same weekday last week | 1,179.41 | 1,636.62 | 8.76% | +6.91 |
+
+MAE averages the size of each miss. RMSE gives larger misses more weight. MAPE expresses the average miss as a percentage of each day’s measured peak. Bias averages forecast minus actual, so a negative value means the model tended to predict too little.
+
+On the **306 days at or above 13,784 MW**, persistence had an MAE of 528.91 MW versus 549.29 MW for linear regression. The threshold came from the highest 10% of eligible development loads. Growth made it much more common in the later period. Only three test dates qualified as extremely hot, too few for a reliable comparison. [Scores by season and event](reports/final_model_comparison.csv) · [Daily predictions](reports/test_predictions.csv)
+
+### How uncertain were the forecasts?
+
+For each date, I ranked persistence’s available absolute errors from the previous 365-day window ending two days before the target. I used the corresponding error size above and below the point forecast to form each interval. Coverage measures how often the actual peak fell inside the interval. Width measures the distance between its endpoints.
+
+| Target coverage | Observed coverage on 476 test days | Average full width | Coverage on 306 high-load days |
+|---|---:|---:|---:|
+| 80% | 81.51% | 2,132 MW | 87.91% |
+| 95% | 94.12% | 3,932 MW | 97.39% |
+
+The wider interval covered 448 of 476 peaks. Its average span of nearly 4,000 MW illustrates why coverage alone is an incomplete measure of usefulness. [Interval method](reports/persistence_uncertainty.md) · [Final interval results](reports/final_persistence_interval_results.csv)
+
+## Follow-up research on rapid changes
+
+After the original final evaluation, I returned to the **2021–2022 validation dates** to investigate a different modelling question. Could a tree model predict how much to add to the latest peak? This is called residual modelling. A predicted change of −300 MW would turn a 12,000 MW persistence forecast into 11,700 MW.
+
+| Validation experiment | All 628 days, MAE (MW) | 123 large-change days, MAE (MW) |
+|---|---:|---:|
+| Persistence | 588.19 | 1,128.45 |
+| Ridge regression | 596.76 | **1,036.76** |
+| XGBoost predicting the peak directly | 943.52 | 1,134.41 |
+| XGBoost predicting the change with the same inputs | 616.08 | 1,053.89 |
+| Residual XGBoost with recent load changes and trend | **576.89** | 1,068.75 |
+| Residual Random Forest with recent load changes and trend | 597.45 | 1,052.45 |
+
+A large change was a daily move of at least 622.2 MW in either direction, based on the training distribution. Residual XGBoost with recent load features improved on persistence by 1.92% overall, but that lead reversed in 2022. Ridge performed best among these methods on large-change days. These follow-up experiments still need independent evaluation. [Tree model comparison](reports/ml_analysis.md) · [Residual experiments](reports/ml_change_analysis.md)
+
+**Retrospective weather result.** A residual Random Forest using realised temperature changes and deviation from the historical monthly average achieved 503.99 MW validation MAE. No archived Jaipur forecast in the final period met the trial’s requirement for verified receipt before 6 PM. The retrospective result therefore leaves an open question about how much forecast weather helps in practice.
+
+## Prospective trial
+
+The 90-day trial runs from **14 December 2026 to 13 March 2027**. GridMind records when each official load report and named weather forecast arrives, saves each prediction before the deadline and records missed issues. It compares persistence with an experimental Jaipur temperature regression trained using historical weather. [Trial protocol](docs/prospective_trial.md) · [Grid-India daily reports](https://grid-india.in/en/reports/daily-psp-report)
+
+**Snapshot as of 15 December 2026.** For 14 December, Rajasthan’s measured peak was 17,832 MW. Persistence overpredicted by 735 MW and the Jaipur model by 32 MW. Both missed the 15 December issuance, and both forecasts for 16 December were recorded before cutoff. One scored day is insufficient to rank the models. The trial will also track how often forecasts arrive on time. [Trial records and outcomes](docs/research_log.md)
+
+## Reproducing the research
+
+The repository includes source code, tests, reports and evaluation tables. Raw inputs, processed data, fitted models and live receipt files stay local. The setup checks below work on a fresh clone using Python 3.11 and Windows PowerShell.
 
 ```powershell
-py -V:Astral/CPython3.11.11 -m venv .venv
+py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -m pytest -q tests/test_setup.py
 ```
 
-The first line creates an isolated environment. The next lines run its installer and read the exact versions recorded for this Windows setup. Calling the executable directly also works when PowerShell activation scripts are disabled.
+<details>
+<summary>Prepare the data and reproduce the development experiments</summary>
 
-For an existing setup, run these checks from the project folder.
+Download the five electricity tables from [Hunt and Bloomfield’s Zenodo archive](https://zenodo.org/records/14983362). Place these files in `data/raw/electricity/` with their original names.
+
+- `peak_met_MW.csv`
+- `corrected_peak_met_MW.csv`
+- `peak_unmet_MW.csv`
+- `daily_energy_met_MU.csv`
+- `corrected_daily_energy_met_MU.csv`
+
+Run the following from the project root. The interval script runs before the persistence analysis because that analysis checks its validation dates against the saved interval file. The weather collector needs internet access and reuses validated downloads. Its `--urls` option prints manual download links. Weather data come from [Open-Meteo’s Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api) using ECMWF ERA5 under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/check_environment.py
-.\.venv\Scripts\python.exe -m pip check
-.\.venv\Scripts\python.exe -m pytest -q
+$python = ".\.venv\Scripts\python.exe"
+& $python scripts/01_clean_electricity.py
+& $python scripts/02_download_weather.py
+& $python scripts/03_build_dataset.py
+& $python scripts/04_explore_data.py
+& $python scripts/05_baseline_forecasts.py
+& $python scripts/05_train_baselines.py
+& $python scripts/09_persistence_intervals.py
+& $python scripts/05_analyze_persistence.py
+& $python scripts/06_train_ml.py
+& $python scripts/06_train_changes.py
+& $python -m pytest -q
 ```
 
-The first command checks the folders and imports each library. The second checks that installed packages agree about dependency versions. The third runs the project's setup tests.
+The full test suite checks generated datasets and fitted pipelines. The historical final evaluation has already been used. Any further model selection requires fresh independent observations. The trial guide covers collecting time-stamped inputs and issuing live forecasts.
 
-## Why these libraries?
+</details>
 
-| Library | Role in GridMind |
-| --- | --- |
-| pandas | Read tables and line up electricity and weather records by time. |
-| NumPy | Calculate efficiently with arrays of numbers. |
-| scikit-learn | Build baseline forecasts and measure how far predictions are from actual loads. |
-| SciPy | Supply statistical and optimisation routines for later research. |
-| Matplotlib | Plot demand over time and compare predictions with observations. |
-| Requests | Retrieve data from web services when data collection begins. |
-| holidays | Identify holiday dates for calendar features. |
-| joblib | Save and reload Python objects such as fitted models. |
-| XGBoost | Fit a forecasting model using a sequence of decision trees. |
-| pytest | Run repeatable checks on project code. |
-| Streamlit | Turn Python results into an interactive dashboard later. |
-
-See [the research log](docs/research_log.md) for the setup record and [the working rules](AGENTS.md) for research and coding conventions.
+[Source modules](src/) · [Runnable scripts](scripts/) · [Tests](tests/) · [Reports](reports/) · [Project documentation](docs/)
