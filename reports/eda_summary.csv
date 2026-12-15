@@ -1,0 +1,73 @@
+section,group,metric,value,unit,n,period
+annual,2014,mean_daily_peak,8443.038418079097,MW,354,
+annual,2015,mean_daily_peak,8796.678062678062,MW,351,
+annual,2016,mean_daily_peak,9047.697142857143,MW,350,
+annual,2017,mean_daily_peak,9360.898507462687,MW,335,
+annual,2018,mean_daily_peak,10242.231197771587,MW,359,
+annual,2019,mean_daily_peak,10732.426592797783,MW,361,
+annual,2020,mean_daily_peak,11505.67246835443,MW,316,
+annual,2021,mean_daily_peak,12065.664772727272,MW,352,
+annual,2022,mean_daily_peak,13479.850415512465,MW,361,
+month,1,mean_daily_peak,11405.755555555555,MW,270,
+month,2,mean_daily_peak,11700.707112970711,MW,239,
+month,3,mean_daily_peak,10062.479166666666,MW,264,
+month,4,mean_daily_peak,9055.763565891473,MW,258,
+month,5,mean_daily_peak,10089.485401459853,MW,274,
+month,6,mean_daily_peak,10381.05078125,MW,256,
+month,7,mean_daily_peak,9575.856088560886,MW,271,
+month,8,mean_daily_peak,9401.413793103447,MW,261,
+month,9,mean_daily_peak,9878.56626506024,MW,249,
+month,10,mean_daily_peak,10079.007518796992,MW,266,
+month,11,mean_daily_peak,11321.156756756756,MW,259,
+month,12,mean_daily_peak,12010.319852941177,MW,272,
+day_type,Weekday,mean_daily_peak,10431.71829159213,MW,2236,
+day_type,Weekend,mean_daily_peak,10359.071982281284,MW,903,
+temperature_extremes,Cold,mean_daily_peak,11823.798742138364,MW,159,
+temperature_extremes,Hot,mean_daily_peak,10953.19512195122,MW,164,
+temperature_extremes,Middle,mean_daily_peak,10299.451740056818,MW,2816,
+threshold,5th percentile,temperature,14.583333333333332,degC,3287,
+threshold,95th percentile,temperature,35.44499999999999,degC,3287,
+weather,City-average temperature (°C),pearson_r,-0.2959280552190284,unitless,3139,
+weather,Hottest city maximum (°C),pearson_r,-0.24029791855280744,unitless,3139,
+weather,Mean humidity (%),pearson_r,-0.08425427072396292,unitless,3139,
+weather,Mean precipitation (mm),pearson_r,-0.25213167037034473,unitless,3139,
+seasonal_window_Jan–Feb,2017,mean_daily_peak,9686.108695652174,MW,46,Earlier comparison
+seasonal_window_Jan–Feb,2018,mean_daily_peak,10765.525423728814,MW,59,Earlier comparison
+seasonal_window_Jan–Feb,2019,mean_daily_peak,11986.245614035088,MW,57,Earlier comparison
+seasonal_window_Jan–Feb,2020,mean_daily_peak,13632.766666666666,MW,60,COVID
+seasonal_window_Jan–Feb,2021,mean_daily_peak,13622.827586206897,MW,58,COVID
+seasonal_window_Jan–Feb,2022,mean_daily_peak,14546.35593220339,MW,59,Later comparison
+seasonal_window_Mar–May,2017,mean_daily_peak,8981.113924050633,MW,79,Earlier comparison
+seasonal_window_Mar–May,2018,mean_daily_peak,9500.304347826086,MW,92,Earlier comparison
+seasonal_window_Mar–May,2019,mean_daily_peak,10269.16304347826,MW,92,Earlier comparison
+seasonal_window_Mar–May,2020,mean_daily_peak,9813.016666666666,MW,90,COVID
+seasonal_window_Mar–May,2021,mean_daily_peak,10906.275862068966,MW,87,COVID
+seasonal_window_Mar–May,2022,mean_daily_peak,13500.967032967033,MW,91,Later comparison
+temperature_fit,Raw_baseline,r2,0.0,fraction,3037,
+temperature_fit,Raw_straight,r2,0.08895082855987801,fraction,3037,
+temperature_fit,Raw_bent,r2,0.14741794125260377,fraction,3037,
+temperature_fit,Raw_bent,below,-248.85075443536897,MW/degC,3037,
+temperature_fit,Raw_bent,above,59.99638804048209,MW/degC,3037,
+temperature_fit,Adjusted_baseline,r2,0.9202225354265028,fraction,3037,
+temperature_fit,Adjusted_straight,r2,0.9243005434903513,fraction,3037,
+temperature_fit,Adjusted_bent,r2,0.9315514991522207,fraction,3037,
+temperature_fit,Adjusted_bent,below,-36.71376700995642,MW/degC,3037,
+temperature_fit,Adjusted_bent,above,143.7909112970172,MW/degC,3037,
+adjusted_bent_omit_year,2014,below,-37.353211173820114,MW/degC,2688,
+adjusted_bent_omit_year,2014,above,158.3671186143739,MW/degC,2688,
+adjusted_bent_omit_year,2015,below,-43.51411026625344,MW/degC,2699,
+adjusted_bent_omit_year,2015,above,145.7667912015114,MW/degC,2699,
+adjusted_bent_omit_year,2016,below,-36.62403727612202,MW/degC,2702,
+adjusted_bent_omit_year,2016,above,148.40239061138936,MW/degC,2702,
+adjusted_bent_omit_year,2017,below,-40.08161346149498,MW/degC,2718,
+adjusted_bent_omit_year,2017,above,148.63456635216625,MW/degC,2718,
+adjusted_bent_omit_year,2018,below,-35.0535792399005,MW/degC,2681,
+adjusted_bent_omit_year,2018,above,147.51737242610642,MW/degC,2681,
+adjusted_bent_omit_year,2019,below,-36.585644141305096,MW/degC,2680,
+adjusted_bent_omit_year,2019,above,140.60754110038894,MW/degC,2680,
+adjusted_bent_omit_year,2020,below,-36.24129274876047,MW/degC,2753,
+adjusted_bent_omit_year,2020,above,139.59941135978664,MW/degC,2753,
+adjusted_bent_omit_year,2021,below,-33.5865127892183,MW/degC,2696,
+adjusted_bent_omit_year,2021,above,132.73766947763073,MW/degC,2696,
+adjusted_bent_omit_year,2022,below,-32.395623146197345,MW/degC,2679,
+adjusted_bent_omit_year,2022,above,137.5983369406615,MW/degC,2679,

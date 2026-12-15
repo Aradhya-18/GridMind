@@ -1,0 +1,208 @@
+experiment,usage,model,feature,mae_increase_mw,repeat_sd_mw,repeats
+A,operational under D-2 latency assumption,Random Forest,safe_annual_sin,-2.4622294485471685,1.920221553196776,5
+A,operational under D-2 latency assumption,Random Forest,safe_annual_cos,35.56290250070617,5.625297942964109,5
+A,operational under D-2 latency assumption,Random Forest,safe_trend_days,1.3642420526593923e-13,1.1138989715542167e-13,5
+A,operational under D-2 latency assumption,Random Forest,safe_is_weekend,0.9365448931396486,0.18016881832011455,5
+A,operational under D-2 latency assumption,Random Forest,safe_is_fixed_national_holiday,0.039743422251308405,0.022955158973809377,5
+A,operational under D-2 latency assumption,Random Forest,safe_load_lag_2d_mw,767.3584790098739,42.118322631752,5
+A,operational under D-2 latency assumption,Random Forest,safe_load_lag_7d_mw,7.542397602217989,0.4782069047893567,5
+A,operational under D-2 latency assumption,Random Forest,safe_load_mean_7d_mw,147.635992821149,7.794321436962027,5
+A,operational under D-2 latency assumption,Gradient Boosting,safe_annual_sin,0.37758676424855364,6.831294683817464,5
+A,operational under D-2 latency assumption,Gradient Boosting,safe_annual_cos,227.46213005819988,18.03107847243399,5
+A,operational under D-2 latency assumption,Gradient Boosting,safe_trend_days,0.0,0.0,5
+A,operational under D-2 latency assumption,Gradient Boosting,safe_is_weekend,1.9387129628866204,0.22441546027371773,5
+A,operational under D-2 latency assumption,Gradient Boosting,safe_is_fixed_national_holiday,0.0,0.0,5
+A,operational under D-2 latency assumption,Gradient Boosting,safe_load_lag_2d_mw,513.6094813959718,29.33715472667294,5
+A,operational under D-2 latency assumption,Gradient Boosting,safe_load_lag_7d_mw,8.297803024906944,4.906974152739772,5
+A,operational under D-2 latency assumption,Gradient Boosting,safe_load_mean_7d_mw,99.23357086604783,5.120633301514655,5
+A,operational under D-2 latency assumption,XGBoost,safe_annual_sin,4.740341983479334,2.9095556638112905,5
+A,operational under D-2 latency assumption,XGBoost,safe_annual_cos,44.05667779035632,6.189439506687342,5
+A,operational under D-2 latency assumption,XGBoost,safe_trend_days,0.0,0.0,5
+A,operational under D-2 latency assumption,XGBoost,safe_is_weekend,0.0,0.0,5
+A,operational under D-2 latency assumption,XGBoost,safe_is_fixed_national_holiday,0.0,0.0,5
+A,operational under D-2 latency assumption,XGBoost,safe_load_lag_2d_mw,587.1446139779061,35.598396850344095,5
+A,operational under D-2 latency assumption,XGBoost,safe_load_lag_7d_mw,20.618351288813734,2.407435456573445,5
+A,operational under D-2 latency assumption,XGBoost,safe_load_mean_7d_mw,150.55392599895504,12.569131566242984,5
+B,retrospective Jaipur weather,Random Forest,safe_annual_sin,4.135849061994804,1.5809446893128143,5
+B,retrospective Jaipur weather,Random Forest,safe_annual_cos,25.27754747183542,3.232158613287909,5
+B,retrospective Jaipur weather,Random Forest,safe_trend_days,0.0,0.0,5
+B,retrospective Jaipur weather,Random Forest,safe_is_weekend,1.0538101257255676,0.1896181087953957,5
+B,retrospective Jaipur weather,Random Forest,safe_is_fixed_national_holiday,0.0,0.0,5
+B,retrospective Jaipur weather,Random Forest,safe_load_lag_2d_mw,707.3553368848594,36.39336576388124,5
+B,retrospective Jaipur weather,Random Forest,safe_load_lag_7d_mw,5.753259078467363,0.9334198242427364,5
+B,retrospective Jaipur weather,Random Forest,safe_load_mean_7d_mw,143.58839306819485,8.050954141768331,5
+B,retrospective Jaipur weather,Random Forest,jaipur_temp_max_c,4.308368254518427,0.17131699404787987,5
+B,retrospective Jaipur weather,Random Forest,jaipur_temp_min_c,5.431934751292738,1.609925459912736,5
+B,retrospective Jaipur weather,Random Forest,jaipur_temp_mean_c,1.5854461847823587,0.2954934870569971,5
+B,retrospective Jaipur weather,Random Forest,jaipur_relative_humidity_mean_pct,28.885713428640678,1.7045565163568153,5
+B,retrospective Jaipur weather,Random Forest,jaipur_precipitation_sum_mm,32.45123470930112,4.560291709976383,5
+B,retrospective Jaipur weather,Random Forest,jaipur_shortwave_radiation_sum_mj_m2,0.8542793040588095,0.5558116429671588,5
+B,retrospective Jaipur weather,Gradient Boosting,safe_annual_sin,74.03819166887756,6.129917157590984,5
+B,retrospective Jaipur weather,Gradient Boosting,safe_annual_cos,81.6952544550697,5.971898289296012,5
+B,retrospective Jaipur weather,Gradient Boosting,safe_trend_days,0.0,0.0,5
+B,retrospective Jaipur weather,Gradient Boosting,safe_is_weekend,0.31201318244413867,0.033946403828830324,5
+B,retrospective Jaipur weather,Gradient Boosting,safe_is_fixed_national_holiday,0.0,0.0,5
+B,retrospective Jaipur weather,Gradient Boosting,safe_load_lag_2d_mw,535.6953022544685,34.8148866240843,5
+B,retrospective Jaipur weather,Gradient Boosting,safe_load_lag_7d_mw,59.103060194491334,6.135288377235915,5
+B,retrospective Jaipur weather,Gradient Boosting,safe_load_mean_7d_mw,188.88234503217691,9.1493883129394,5
+B,retrospective Jaipur weather,Gradient Boosting,jaipur_temp_max_c,-1.618273370775364,0.2619029683406961,5
+B,retrospective Jaipur weather,Gradient Boosting,jaipur_temp_min_c,29.08868927983142,3.299327452847003,5
+B,retrospective Jaipur weather,Gradient Boosting,jaipur_temp_mean_c,35.91134984686109,2.2136032891885966,5
+B,retrospective Jaipur weather,Gradient Boosting,jaipur_relative_humidity_mean_pct,85.90268546490304,5.928315236629485,5
+B,retrospective Jaipur weather,Gradient Boosting,jaipur_precipitation_sum_mm,67.61468366443953,7.226220850218036,5
+B,retrospective Jaipur weather,Gradient Boosting,jaipur_shortwave_radiation_sum_mj_m2,-7.731684281484172,0.5420684192620985,5
+B,retrospective Jaipur weather,XGBoost,safe_annual_sin,75.81179712380572,10.883734835423905,5
+B,retrospective Jaipur weather,XGBoost,safe_annual_cos,52.094021353751984,3.180087422227408,5
+B,retrospective Jaipur weather,XGBoost,safe_trend_days,0.0,0.0,5
+B,retrospective Jaipur weather,XGBoost,safe_is_weekend,2.100032655752352,0.13983249202297687,5
+B,retrospective Jaipur weather,XGBoost,safe_is_fixed_national_holiday,0.0,0.0,5
+B,retrospective Jaipur weather,XGBoost,safe_load_lag_2d_mw,523.7946217530852,30.66472435744103,5
+B,retrospective Jaipur weather,XGBoost,safe_load_lag_7d_mw,34.9618333561405,2.2225022446481524,5
+B,retrospective Jaipur weather,XGBoost,safe_load_mean_7d_mw,176.89440980170178,11.621618272879827,5
+B,retrospective Jaipur weather,XGBoost,jaipur_temp_max_c,5.798991559265505,0.49928284732294964,5
+B,retrospective Jaipur weather,XGBoost,jaipur_temp_min_c,38.28417688843549,2.280762318136042,5
+B,retrospective Jaipur weather,XGBoost,jaipur_temp_mean_c,33.36133590017912,3.0373651518549627,5
+B,retrospective Jaipur weather,XGBoost,jaipur_relative_humidity_mean_pct,53.03548607309908,2.428833637766435,5
+B,retrospective Jaipur weather,XGBoost,jaipur_precipitation_sum_mm,66.3887440286624,8.615718896840544,5
+B,retrospective Jaipur weather,XGBoost,jaipur_shortwave_radiation_sum_mj_m2,-5.649519027418433,0.441691795426079,5
+B,retrospective Jaipur weather,Piecewise linear,safe_annual_sin,6.498591336802178,2.314159308084214,5
+B,retrospective Jaipur weather,Piecewise linear,safe_annual_cos,126.03216757671862,9.94896750668642,5
+B,retrospective Jaipur weather,Piecewise linear,safe_trend_days,4.790650664075633,1.2326676707088149,5
+B,retrospective Jaipur weather,Piecewise linear,safe_is_weekend,2.7983053798335504,0.4755807359584424,5
+B,retrospective Jaipur weather,Piecewise linear,safe_is_fixed_national_holiday,0.9079556521039421,0.6390796774936486,5
+B,retrospective Jaipur weather,Piecewise linear,safe_load_lag_2d_mw,1071.284386070703,44.76859209364642,5
+B,retrospective Jaipur weather,Piecewise linear,safe_load_lag_7d_mw,17.291937243413827,2.6456402916352206,5
+B,retrospective Jaipur weather,Piecewise linear,safe_load_mean_7d_mw,32.88200818387679,4.942893593760445,5
+B,retrospective Jaipur weather,Piecewise linear,jaipur_temp_mean_c,88.29107160941687,6.54372267614841,5
+C,retrospective six-city weather,Random Forest,safe_annual_sin,4.666884116292659,2.146954988018213,5
+C,retrospective six-city weather,Random Forest,safe_annual_cos,13.768675256593633,1.0272696092384765,5
+C,retrospective six-city weather,Random Forest,safe_trend_days,4.5474735088646414e-14,9.094947017729284e-14,5
+C,retrospective six-city weather,Random Forest,safe_is_weekend,0.2758879575186938,0.20599627419335953,5
+C,retrospective six-city weather,Random Forest,safe_is_fixed_national_holiday,0.0,0.0,5
+C,retrospective six-city weather,Random Forest,safe_load_lag_2d_mw,688.6451874960933,34.39479476861187,5
+C,retrospective six-city weather,Random Forest,safe_load_lag_7d_mw,2.8626704987473888,0.5442076545414624,5
+C,retrospective six-city weather,Random Forest,safe_load_mean_7d_mw,143.4496822779774,7.6503970659862315,5
+C,retrospective six-city weather,Random Forest,jaipur_temp_max_c,1.4641314542398731,0.36208834542509094,5
+C,retrospective six-city weather,Random Forest,jaipur_temp_min_c,3.197877578549901,1.034192644921545,5
+C,retrospective six-city weather,Random Forest,jaipur_temp_mean_c,0.9781476914291034,0.22702156961807807,5
+C,retrospective six-city weather,Random Forest,jaipur_relative_humidity_mean_pct,11.502955896286426,1.5485743054432144,5
+C,retrospective six-city weather,Random Forest,jaipur_precipitation_sum_mm,20.49031954781258,4.226407653925293,5
+C,retrospective six-city weather,Random Forest,jaipur_shortwave_radiation_sum_mj_m2,-1.2585853465555374,0.4552343209022131,5
+C,retrospective six-city weather,Random Forest,jodhpur_temp_max_c,0.2414344243896039,0.3233612110692351,5
+C,retrospective six-city weather,Random Forest,jodhpur_temp_min_c,0.33918658428162873,0.448333498837382,5
+C,retrospective six-city weather,Random Forest,jodhpur_temp_mean_c,0.6632659220100322,0.24849330936231823,5
+C,retrospective six-city weather,Random Forest,jodhpur_relative_humidity_mean_pct,17.38527246221465,1.835657639458348,5
+C,retrospective six-city weather,Random Forest,jodhpur_precipitation_sum_mm,1.1582469060833773,0.6492120063355741,5
+C,retrospective six-city weather,Random Forest,jodhpur_shortwave_radiation_sum_mj_m2,0.21899308322863362,0.4129329868924672,5
+C,retrospective six-city weather,Random Forest,kota_temp_max_c,1.088505734924547,0.1598819888050697,5
+C,retrospective six-city weather,Random Forest,kota_temp_min_c,6.047681788229511,0.7956805244236561,5
+C,retrospective six-city weather,Random Forest,kota_temp_mean_c,-0.4731639610916318,0.16006717309016394,5
+C,retrospective six-city weather,Random Forest,kota_relative_humidity_mean_pct,-0.7308122749575432,0.21979701370606655,5
+C,retrospective six-city weather,Random Forest,kota_precipitation_sum_mm,-0.931355168559412,1.4272541071085252,5
+C,retrospective six-city weather,Random Forest,kota_shortwave_radiation_sum_mj_m2,-2.4455791976309684,0.6732549617432245,5
+C,retrospective six-city weather,Random Forest,bikaner_temp_max_c,1.0365325088093413,0.13552077302872087,5
+C,retrospective six-city weather,Random Forest,bikaner_temp_min_c,1.3332498521963771,0.4295601269277677,5
+C,retrospective six-city weather,Random Forest,bikaner_temp_mean_c,0.38844213447173387,0.08976579720226428,5
+C,retrospective six-city weather,Random Forest,bikaner_relative_humidity_mean_pct,4.074616813464627,1.1484275451855595,5
+C,retrospective six-city weather,Random Forest,bikaner_precipitation_sum_mm,-4.393858583911492,1.1124205269520064,5
+C,retrospective six-city weather,Random Forest,bikaner_shortwave_radiation_sum_mj_m2,-1.1967166181672155,0.29941447690293577,5
+C,retrospective six-city weather,Random Forest,udaipur_temp_max_c,1.670710186145493,0.31103051320255604,5
+C,retrospective six-city weather,Random Forest,udaipur_temp_min_c,3.2897570993499583,0.39465643831171515,5
+C,retrospective six-city weather,Random Forest,udaipur_temp_mean_c,-0.20246184854152033,0.04370423228959009,5
+C,retrospective six-city weather,Random Forest,udaipur_relative_humidity_mean_pct,-1.0789780266886737,0.41718494667013517,5
+C,retrospective six-city weather,Random Forest,udaipur_precipitation_sum_mm,-0.022328121416558135,0.6631050782195866,5
+C,retrospective six-city weather,Random Forest,udaipur_shortwave_radiation_sum_mj_m2,0.05997484256761254,0.39826898389489895,5
+C,retrospective six-city weather,Random Forest,ajmer_temp_max_c,0.03946570510565835,0.10149937357922124,5
+C,retrospective six-city weather,Random Forest,ajmer_temp_min_c,2.532013030658618,0.3927366511566359,5
+C,retrospective six-city weather,Random Forest,ajmer_temp_mean_c,0.12124754031160592,0.17681087252331917,5
+C,retrospective six-city weather,Random Forest,ajmer_relative_humidity_mean_pct,0.2131450779434772,0.4401484255998203,5
+C,retrospective six-city weather,Random Forest,ajmer_precipitation_sum_mm,0.42329957694119,0.9522238537611181,5
+C,retrospective six-city weather,Random Forest,ajmer_shortwave_radiation_sum_mj_m2,0.33011709290501584,0.20717309645097853,5
+C,retrospective six-city weather,Gradient Boosting,safe_annual_sin,58.92601142173792,4.383830604897323,5
+C,retrospective six-city weather,Gradient Boosting,safe_annual_cos,57.5617098230497,3.0895627482658092,5
+C,retrospective six-city weather,Gradient Boosting,safe_trend_days,0.0,0.0,5
+C,retrospective six-city weather,Gradient Boosting,safe_is_weekend,0.0,0.0,5
+C,retrospective six-city weather,Gradient Boosting,safe_is_fixed_national_holiday,0.0,0.0,5
+C,retrospective six-city weather,Gradient Boosting,safe_load_lag_2d_mw,507.0989314834598,30.815381005404284,5
+C,retrospective six-city weather,Gradient Boosting,safe_load_lag_7d_mw,14.609974562231537,2.7903702648659583,5
+C,retrospective six-city weather,Gradient Boosting,safe_load_mean_7d_mw,135.57667067134162,9.404900831529085,5
+C,retrospective six-city weather,Gradient Boosting,jaipur_temp_max_c,0.0,0.0,5
+C,retrospective six-city weather,Gradient Boosting,jaipur_temp_min_c,15.83906195930731,1.7981905737666195,5
+C,retrospective six-city weather,Gradient Boosting,jaipur_temp_mean_c,0.31688998491865733,0.013496905669860467,5
+C,retrospective six-city weather,Gradient Boosting,jaipur_relative_humidity_mean_pct,5.626888564558112,0.9743217931745645,5
+C,retrospective six-city weather,Gradient Boosting,jaipur_precipitation_sum_mm,45.495254095815156,6.100463550433387,5
+C,retrospective six-city weather,Gradient Boosting,jaipur_shortwave_radiation_sum_mj_m2,0.0,0.0,5
+C,retrospective six-city weather,Gradient Boosting,jodhpur_temp_max_c,0.7898200457880193,0.3940122392205855,5
+C,retrospective six-city weather,Gradient Boosting,jodhpur_temp_min_c,0.8423988702849783,0.12858243300677974,5
+C,retrospective six-city weather,Gradient Boosting,jodhpur_temp_mean_c,0.0,0.0,5
+C,retrospective six-city weather,Gradient Boosting,jodhpur_relative_humidity_mean_pct,39.333932630534875,3.0662357642422515,5
+C,retrospective six-city weather,Gradient Boosting,jodhpur_precipitation_sum_mm,21.39781627610703,2.8418038828076666,5
+C,retrospective six-city weather,Gradient Boosting,jodhpur_shortwave_radiation_sum_mj_m2,1.7046511614681321,0.2660244386075621,5
+C,retrospective six-city weather,Gradient Boosting,kota_temp_max_c,1.868957765280379,0.1594204951817934,5
+C,retrospective six-city weather,Gradient Boosting,kota_temp_min_c,26.94982183465438,2.8943313620382747,5
+C,retrospective six-city weather,Gradient Boosting,kota_temp_mean_c,0.0,0.0,5
+C,retrospective six-city weather,Gradient Boosting,kota_relative_humidity_mean_pct,0.009913210642662307,0.019826421285324615,5
+C,retrospective six-city weather,Gradient Boosting,kota_precipitation_sum_mm,10.692376952536302,2.6364961329545906,5
+C,retrospective six-city weather,Gradient Boosting,kota_shortwave_radiation_sum_mj_m2,0.10698506366341007,0.23439253073804656,5
+C,retrospective six-city weather,Gradient Boosting,bikaner_temp_max_c,3.566899938296115,0.1440255591613097,5
+C,retrospective six-city weather,Gradient Boosting,bikaner_temp_min_c,12.122421406771332,1.5224028807849093,5
+C,retrospective six-city weather,Gradient Boosting,bikaner_temp_mean_c,0.9452429937547777,0.24010500518165073,5
+C,retrospective six-city weather,Gradient Boosting,bikaner_relative_humidity_mean_pct,15.422025902478731,2.1152344635868947,5
+C,retrospective six-city weather,Gradient Boosting,bikaner_precipitation_sum_mm,0.8509866142715736,0.9008763234341465,5
+C,retrospective six-city weather,Gradient Boosting,bikaner_shortwave_radiation_sum_mj_m2,-0.9244113796396732,0.08897028051158341,5
+C,retrospective six-city weather,Gradient Boosting,udaipur_temp_max_c,0.0,0.0,5
+C,retrospective six-city weather,Gradient Boosting,udaipur_temp_min_c,0.32678141403637256,0.1835141657341621,5
+C,retrospective six-city weather,Gradient Boosting,udaipur_temp_mean_c,1.7746588820962643,0.30784623277391987,5
+C,retrospective six-city weather,Gradient Boosting,udaipur_relative_humidity_mean_pct,-0.5620138008349841,0.18493772824870844,5
+C,retrospective six-city weather,Gradient Boosting,udaipur_precipitation_sum_mm,0.0,0.0,5
+C,retrospective six-city weather,Gradient Boosting,udaipur_shortwave_radiation_sum_mj_m2,-0.27917469428514324,0.20851265899782329,5
+C,retrospective six-city weather,Gradient Boosting,ajmer_temp_max_c,-0.4988686702950417,0.03261354093405941,5
+C,retrospective six-city weather,Gradient Boosting,ajmer_temp_min_c,1.086062719055758,0.3045600731611944,5
+C,retrospective six-city weather,Gradient Boosting,ajmer_temp_mean_c,0.0,0.0,5
+C,retrospective six-city weather,Gradient Boosting,ajmer_relative_humidity_mean_pct,10.249759517575763,1.182529271642401,5
+C,retrospective six-city weather,Gradient Boosting,ajmer_precipitation_sum_mm,-1.1928597304430013,0.20222457606264033,5
+C,retrospective six-city weather,Gradient Boosting,ajmer_shortwave_radiation_sum_mj_m2,0.0,0.0,5
+C,retrospective six-city weather,XGBoost,safe_annual_sin,86.35147090838976,10.700835273198186,5
+C,retrospective six-city weather,XGBoost,safe_annual_cos,14.210083163316062,1.5048005854456181,5
+C,retrospective six-city weather,XGBoost,safe_trend_days,0.0,0.0,5
+C,retrospective six-city weather,XGBoost,safe_is_weekend,1.0650796489351024,0.15971361970983125,5
+C,retrospective six-city weather,XGBoost,safe_is_fixed_national_holiday,0.0,0.0,5
+C,retrospective six-city weather,XGBoost,safe_load_lag_2d_mw,509.72559153562895,29.31855192482102,5
+C,retrospective six-city weather,XGBoost,safe_load_lag_7d_mw,14.682091896397287,0.8809549564899157,5
+C,retrospective six-city weather,XGBoost,safe_load_mean_7d_mw,141.6365906150478,9.380546599991222,5
+C,retrospective six-city weather,XGBoost,jaipur_temp_max_c,2.103665219446634,0.3461354687398546,5
+C,retrospective six-city weather,XGBoost,jaipur_temp_min_c,7.299616061654047,1.9563716784673115,5
+C,retrospective six-city weather,XGBoost,jaipur_temp_mean_c,9.965999452627376,0.7737488575024695,5
+C,retrospective six-city weather,XGBoost,jaipur_relative_humidity_mean_pct,12.924464601164436,2.2568568813686616,5
+C,retrospective six-city weather,XGBoost,jaipur_precipitation_sum_mm,38.440383502935944,6.121446394735956,5
+C,retrospective six-city weather,XGBoost,jaipur_shortwave_radiation_sum_mj_m2,-0.6575358591262102,0.16073165103203488,5
+C,retrospective six-city weather,XGBoost,jodhpur_temp_max_c,2.7178186890425877,0.6172362640553772,5
+C,retrospective six-city weather,XGBoost,jodhpur_temp_min_c,-0.0238536275875731,0.3297121929934971,5
+C,retrospective six-city weather,XGBoost,jodhpur_temp_mean_c,0.07702419013733106,0.4939824374229091,5
+C,retrospective six-city weather,XGBoost,jodhpur_relative_humidity_mean_pct,64.42498351662023,5.418902658236543,5
+C,retrospective six-city weather,XGBoost,jodhpur_precipitation_sum_mm,39.59504332329816,3.3935369033612686,5
+C,retrospective six-city weather,XGBoost,jodhpur_shortwave_radiation_sum_mj_m2,-0.46858734325237494,0.3092872991408574,5
+C,retrospective six-city weather,XGBoost,kota_temp_max_c,1.2059792682623538,0.14882654948970528,5
+C,retrospective six-city weather,XGBoost,kota_temp_min_c,21.469105170183116,2.299047952422965,5
+C,retrospective six-city weather,XGBoost,kota_temp_mean_c,-1.3434881319665464,0.06236145495149408,5
+C,retrospective six-city weather,XGBoost,kota_relative_humidity_mean_pct,0.8740959021695971,0.19272289487161817,5
+C,retrospective six-city weather,XGBoost,kota_precipitation_sum_mm,4.16442000273687,3.2244789140271846,5
+C,retrospective six-city weather,XGBoost,kota_shortwave_radiation_sum_mj_m2,0.2787795145800146,1.0514319892938968,5
+C,retrospective six-city weather,XGBoost,bikaner_temp_max_c,0.5193412246218259,0.213021402188694,5
+C,retrospective six-city weather,XGBoost,bikaner_temp_min_c,8.57236234822849,0.7754944380777812,5
+C,retrospective six-city weather,XGBoost,bikaner_temp_mean_c,4.396351885947456,0.544703952000608,5
+C,retrospective six-city weather,XGBoost,bikaner_relative_humidity_mean_pct,28.828928020501575,4.13486481958465,5
+C,retrospective six-city weather,XGBoost,bikaner_precipitation_sum_mm,-1.7716269717854403,1.1611211424532888,5
+C,retrospective six-city weather,XGBoost,bikaner_shortwave_radiation_sum_mj_m2,0.1489792744825081,0.27537216377057316,5
+C,retrospective six-city weather,XGBoost,udaipur_temp_max_c,1.765280093053343,0.4935998178606019,5
+C,retrospective six-city weather,XGBoost,udaipur_temp_min_c,3.1538631755075586,0.5116932496875906,5
+C,retrospective six-city weather,XGBoost,udaipur_temp_mean_c,2.220522585340382,0.5962710783111901,5
+C,retrospective six-city weather,XGBoost,udaipur_relative_humidity_mean_pct,-1.838266321656033,0.365809743275758,5
+C,retrospective six-city weather,XGBoost,udaipur_precipitation_sum_mm,1.0241476848626463,0.5958205496287864,5
+C,retrospective six-city weather,XGBoost,udaipur_shortwave_radiation_sum_mj_m2,-0.7508487385549643,1.102850781504693,5
+C,retrospective six-city weather,XGBoost,ajmer_temp_max_c,0.21708517864251461,0.07780603140562846,5
+C,retrospective six-city weather,XGBoost,ajmer_temp_min_c,8.057676434365067,1.3042006472536258,5
+C,retrospective six-city weather,XGBoost,ajmer_temp_mean_c,4.093214134653681,0.5652721053490116,5
+C,retrospective six-city weather,XGBoost,ajmer_relative_humidity_mean_pct,3.368234194615843,0.5125678963182322,5
+C,retrospective six-city weather,XGBoost,ajmer_precipitation_sum_mm,0.9273812263634682,0.517534046217087,5
+C,retrospective six-city weather,XGBoost,ajmer_shortwave_radiation_sum_mj_m2,-0.10692301950637102,0.20682523863467994,5

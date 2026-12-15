@@ -1,0 +1,11 @@
+scope,field,full_row_duplicates,extra_date_rows,conflict_dates,rows,missing,zero,negative,minimum,median,maximum,iqr_flags
+Rajasthan source rows,peak_met_raw_mw,45.0,55.0,7.0,3955,0,0,0,4671.0,10084.0,17949.0,
+Rajasthan source rows,peak_met_qc_mw,43.0,55.0,7.0,3955,0,0,0,5380.0,10090.0,17949.0,
+Rajasthan source rows,peak_unmet_raw_mw,47.0,55.0,2.0,3955,0,3477,0,0.0,0.0,3008.0,
+Rajasthan source rows,energy_met_raw_mu,45.0,55.0,8.0,3955,0,0,0,105.8,212.2,371.6,
+Rajasthan source rows,energy_met_qc_mu,43.0,55.0,8.0,3955,0,0,0,105.8,212.2,371.6,
+daily,peak_met_raw_mw,,,,4136,243,0,0,4671.0,10113.0,17949.0,9.0
+daily,peak_met_qc_mw,,,,4136,243,0,0,5380.0,10119.0,17949.0,8.0
+daily,peak_unmet_raw_mw,,,,4136,238,3433,0,0.0,0.0,3008.0,27.0
+daily,energy_met_raw_mu,,,,4136,244,0,0,105.8,212.64999999999998,371.6,50.0
+daily,energy_met_qc_mu,,,,4136,244,0,0,105.8,212.64999999999998,371.6,50.0
