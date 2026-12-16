@@ -145,3 +145,39 @@ All 23 targeted trial, uncertainty, final uncertainty and risk tests passed usin
 ## 2026-12-15 — GitHub research summary
 
 Updated the README with final interval widths and coverage, calibration by threshold, the illustrative capacity limitation and a dated prospective trial snapshot. Checked the figures against the historical score tables and local trial ledger. The full test suite passed all 69 tests.
+
+## 2026-12-15 — Economic simulation
+
+Recorded the [comparison protocol](economic_protocol.md) before scoring. Ran `python scripts/11_economic_simulation.py` on 713 measured dates in 2021–2022. The empirical quantile plan had the lowest simulated penalty in all four scenarios, with 99.05%, 86.73%, 60.41% and 40.65% of central-plan cost respectively. The 5% buffer increased cost at equal penalties. [Results and limitations](../reports/economic_analysis.md) use hypothetical units without market-price or savings claims. Independently checked all 12 totals and exceedance counts. All 87 tests passed.
+
+## 2026-12-15 — Frozen economic strategies on the final calendar
+
+Ran `python scripts/11_economic_simulation.py --final` without retuning. Across 483 eligible dates through April 28, 2024, quantile plans cost 99.98%, 89.51%, 64.07% and 46.56% of central simulated cost at ratios 1, 2, 5 and 10. At equal penalties the ordering reversed on the 476 matched dates. See [final economic comparison](../reports/final_economic_analysis.md). Independently verified the cost totals, mean gaps and exceedance counts for all 24 rows. The earlier development CSV hash was unchanged. All 88 tests passed.
+
+## 2026-12-15 — Phase II-A and II-B
+
+Recorded the [walk-forward protocol](phase_ii_protocol.md) before running `python scripts/12_phase_ii.py`. Used the bounded 2014–2022 calendar only. On 1,749 measured dates in 2018–2022 the best pooled candidate, extended residual Elastic Net, achieved 4.57% MAPE and 503.97 MW MAE versus 4.63% and 506.86 MW for persistence. It won only two annual folds and missed the 4% objective. See [paired comparisons](../reports/phase_ii_analysis.md).
+
+Seven targeted tests in test_phase_ii.py and test_train_baselines.py passed. Independently recalculated MAPE and MAE for all 63 rows from daily predictions. The rerun after updating pandas date attribute names had a different CSV hash but the same pooled MAPE and MAE to four decimal places. No final or prospective data were used.
+
+## 2026-12-15 — Phase II-C residual comparison
+
+Recorded the [Phase II-C protocol](phase_iic_protocol.md) before scoring. Installed and pinned CatBoost 1.2.10 and LightGBM 4.7.0 with their additional dependencies. Used scikit-learn for the spline GAM and HistGradientBoosting. Pip reported no broken requirements.
+
+Ran `python scripts/13_phase_iic.py` on the Phase II-B folds. Extended CatBoost led with 4.5639% MAPE and 502.50 MW MAE over 1,749 days, beating persistence on both measures in two annual folds. The 4% goal remains unmet. See [analysis](../reports/phase_iic_analysis.md). Verified all 70 MAPE and MAE pairs independently from the daily file. Nine targeted tests passed in test_phase_iic.py, test_phase_ii.py and test_train_baselines.py. The final period and prospective trial stayed outside the run.
+
+## 2026-12-15 — Phase II-D training history
+
+Recorded the [window protocol](phase_iid_protocol.md) before running `python scripts/14_phase_iid.py`. Reused five development folds, eight residual learners and the extended features. Rolling three-year Elastic Net led with 4.5293% MAPE and 498.30 MW MAE across 1,749 dates. CatBoost did best with five years. See [results and limitations](../reports/phase_iid_analysis.md). Recomputed all 231 MAPE and MAE pairs independently from the development predictions. All 17 targeted tests passed after excluding inferred pandas frequency metadata from a date equality test. The final period and trial stayed outside the work.
+
+## 2026-12-16 — Phase II-E ensemble forecasting
+
+Recorded the [ensemble protocol](phase_iie_protocol.md) before running `python scripts/15_phase_iie.py`. On 1,749 measured days the equal blend led with 4.4855% MAPE and 492.85 MW MAE versus 4.5018% and 494.11 MW for learned weights. [Phase II-E analysis](../reports/phase_iie_analysis.md) documents high error correlations and the 2018 equal-weight start. Independently verified both combinations on all 1,826 dates and all 56 MAPE and MAE pairs. Corrected a synthetic test expectation about the influence of smaller denominators in MAPE. All 20 targeted tests passed. Final dates and trial records were excluded.
+
+## 2026-12-16 — Phase II-F temperature correction
+
+Recorded the [protocol](phase_iif_protocol.md) before running `python scripts/16_phase_iif.py`. On 629 paired development dates, archived GFS inputs yielded 4.5742% MAPE and 547.35 MW MAE versus 5.0722% and 604.28 MW for the equal ensemble. No fixed-offset date supplied verified issuance-time evidence. The longer ERA5 result is retrospective. See [analysis](../reports/phase_iif_analysis.md). Verified 27 MAPE and MAE pairs independently. All 13 targeted tests passed. Used no final or trial data.
+
+## 2026-12-16 — Public release preparation
+
+Reviewed the economic simulations and Phase II-A through II-F changes for publication. All 42 targeted economics, Phase II and baseline tests passed. Verified that Git excludes raw inputs, local trial receipts, trained artifacts and environment files. The published research results remain subject to the historical availability limitations documented in each report.
