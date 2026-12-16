@@ -181,3 +181,7 @@ Recorded the [protocol](phase_iif_protocol.md) before running `python scripts/16
 ## 2026-12-16 — Public release preparation
 
 Reviewed the economic simulations and Phase II-A through II-F changes for publication. All 42 targeted economics, Phase II and baseline tests passed. Verified that Git excludes raw inputs, local trial receipts, trained artifacts and environment files. The published research results remain subject to the historical availability limitations documented in each report.
+
+## 2026-12-16 — Research overview
+
+Updated the README to distinguish the original historical test, Phase II development results, the weather archive comparison and the simulated economic penalties. Checked the main score tables against the CSVs, verified 44 internal references and 20 script paths, and ran 45 targeted setup, baseline, economics and Phase II tests successfully.

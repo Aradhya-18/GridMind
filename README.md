@@ -1,111 +1,131 @@
 # GridMind
 
-**Day-ahead electricity forecasting for Rajasthan, India**
+**Day-ahead peak electricity forecasting and capacity planning in Rajasthan, India**
 
-At 6 PM, today’s electricity peak can still change. How accurately can we predict tomorrow’s peak using the reports already available? GridMind tests that question against a simple rule called **persistence**, which copies the latest complete daily peak.
+At 6 PM, today’s electricity peak can still change. How well can we predict tomorrow’s peak with the reports already available? And how much extra capacity should we plan for if underestimating the peak is especially costly?
 
-On 476 matched test days, **linear regression reduced the average forecast error by 2.23%** relative to persistence. Random Forest increased it by 22.78%. On high-load days, persistence was more accurate than either model. That change in ranking motivated a closer look at when more complex forecasts help.
+I built GridMind to study both decisions. The benchmark, **persistence**, repeats the latest complete daily peak. I tested when more complex models improve on that rule, then used past forecast errors to study uncertainty and the cost of planning too much or too little.
 
-How much uncertainty should accompany a forecast? The **90% persistence interval covered 432 of 476 peaks**. Its average width was 3,073 MW. A 90-day prospective trial is testing how these methods perform with real report arrival times.
+| Research question | Main finding | Evidence |
+|---|---|---|
+| Which model performed best on the original test? | Linear regression averaged **640.69 MW** of absolute error. Persistence did better on high-load days. | [476 test days](#original-historical-test) |
+| Did combining models help? | A simple average of five forecasts achieved **4.49% MAPE** and beat persistence in all five development years. | [1,749 walk-forward predictions](#phase-ii-experiments) |
+| Did temperature explain remaining errors? | Archived forecasts reduced MAPE from **5.07% to 4.57%** on shared dates. Their availability at the deadline remains unverified. | [629 paired days](#weather-and-the-forecast-deadline) |
+| Did planning for uncertainty help? | With a fivefold penalty for insufficient capacity, the quantile strategy reduced simulated loss by **35.93%**. Equal penalties produced a near tie. | [483 simulated events](#economic-optimisation) |
 
-[Final evaluation](reports/final_evaluation.md) · [Uncertainty and risk](reports/final_risk_analysis.md) · [Trial progress](#prospective-trial) · [Research log](docs/research_log.md) · [Reproduction guide](#reproducing-the-research)
+[Research log](docs/research_log.md) · [Uncertainty and risk](#uncertainty-and-high-load-risk) · [Limitations](#research-limitations) · [Reproduction guide](#reproducing-the-research)
 
-## What the grid supplied
+## Data and forecast timing
 
-The target is Rajasthan’s **daily peak load met**, the highest power supplied during a local calendar day, measured in megawatts (MW). Supply constraints can leave some demand unmet. Adding the day’s maximum shortfall to its maximum supply would assume both occurred at the same time. The records lack the timestamps needed to establish that.
+The target is Rajasthan’s **daily peak load met**, the highest power supplied during a local calendar day, measured in megawatts (MW). Demand can exceed what the grid supplies. Adding the largest reported shortfall to the largest supplied load would assume the two occurred simultaneously. The data lack the timestamps needed to establish that.
 
 ![Monthly mean of Rajasthan’s daily peak load met from 2014 through 2022](reports/figures/monthly_peak.png)
 
-The annual mean of daily peaks rose from 8,443 MW in 2014 to 13,480 MW in 2022. Even with that growth, peaks two days apart were closely related. Their correlation was 0.905 during validation, compared with 0.745 for peaks a week apart. This helps explain why copying a recent observation was competitive. [Exploratory analysis](reports/exploratory_analysis.md) · [Persistence investigation](reports/persistence_analysis.md)
+The annual mean of daily peaks rose from 8,443 MW in 2014 to 13,480 MW in 2022. This raised a practical question for model training. How much can older observations tell us about a growing electricity system? [Exploratory analysis](reports/exploratory_analysis.md)
 
-## Research design
+- **Calendar integrity.** I preserved 243 missing targets across 4,136 calendar days from January 2013 through April 2024. Keeping those dates in place ensures that a seven-day lag always refers to the same weekday. [Electricity audit](reports/electricity_data_audit.md)
+- **Forecast deadline.** For a Wednesday forecast issued by 6 PM IST on Tuesday, Monday is the latest complete day assumed available. Rolling load features end on Monday too. On the same validation dates, delaying the latest report by one more day raised persistence error from 588.19 to 718.13 MW. [Persistence investigation](reports/persistence_analysis.md)
+- **Data revisions.** Some publisher corrections used later observations. I used original load reports for predictors and training labels, reserving the released quality-controlled peaks for historical scoring. [Feature dictionary](docs/feature_dictionary.md)
 
-**Data quality.** The electricity archive spans 4,136 calendar days from January 2013 through April 2024. I kept 243 missing targets blank and built a complete daily calendar so gaps could never shift a lag by one day. Some publisher corrections used later observations. I used original reports for load history and fitting, and the released quality-controlled peaks for historical scoring. [Electricity audit](reports/electricity_data_audit.md) · [Data dictionary](docs/data_dictionary.md)
+## Original historical test
 
-**Forecast timing.** For a Wednesday forecast issued by 6 PM IST on Tuesday, Monday is the latest complete day assumed available. Rolling averages end on Monday too. The historical files lack original delivery timestamps, so this is an assumption. Moving the latest eligible report back one more day raised validation error from 588.19 to 718.13 MW on the same dates. [Feature definitions](docs/feature_dictionary.md)
+I trained on 2014–2020, compared candidates on 628 shared dates in 2021–2022 and froze the [evaluation protocol](docs/evaluation_protocol.md) before scoring 1 January 2023 through 28 April 2024. Learned models were refitted once on eligible data through 30 December 2022. All four methods below were scored on the same 476 dates.
 
-**Weather.** I combined ERA5 estimates for Jaipur, Jodhpur, Kota, Bikaner, Udaipur and Ajmer with equal city weights. Experiments using the target day’s realised weather are labelled retrospective. The live trial requires a specific weather model run received before the forecast deadline. [Weather audit](reports/weather_data_audit.md) · [Forecast availability study](reports/operational_forecast_analysis.md)
+**Mean absolute error (MAE)** averages the size of daily misses in MW. **Mean absolute percentage error (MAPE)** divides each miss by that day’s measured peak before averaging the percentages. Lower values are better for both.
 
-| Stage | Period | Method |
-|---|---|---|
-| Training | 2014–2020 | Fit on 2,016 eligible days. Select tree settings using expanding training windows that predict 2018, 2019 and 2020 in turn. Fit preprocessing inside each window. |
-| Validation | 2021–2022 | Advance the forecast date one day at a time with fixed model parameters. Compare all candidates on 628 shared dates. Missing targets excluded 17 days and incomplete histories excluded another 85. |
-| Final test | 1 Jan 2023 – 28 Apr 2024 | Freeze model choices, features, thresholds and metrics. Refit learned configurations on 2,644 eligible dates through 30 Dec 2022. Score the four day-ahead methods on 476 shared dates. |
-
-Persistence had the lowest mean absolute error in the original baseline comparison, **588.19 MW** versus **596.42 MW** for linear regression. I retained it as the reference for the final test and the prospective trial. [Baseline comparison](reports/baseline_analysis.md) · [Frozen evaluation protocol](docs/evaluation_protocol.md)
-
-## Final test results
-
-| Model | MAE (MW) | RMSE (MW) | MAPE | Bias (MW) |
+| Model | MAE (MW) | MAPE | RMSE (MW) | Bias (MW) |
 |---|---:|---:|---:|---:|
-| Linear regression | **640.69** | **954.26** | **4.69%** | −87.52 |
-| Persistence | 655.31 | 1,015.59 | 4.84% | −12.89 |
-| Random Forest | 804.60 | 1,125.09 | 5.71% | −174.75 |
-| Seasonal naive, same weekday last week | 1,179.41 | 1,636.62 | 8.76% | +6.91 |
+| Linear regression | **640.69** | **4.69%** | **954.26** | −87.52 |
+| Persistence | 655.31 | 4.84% | 1,015.59 | −12.89 |
+| Random Forest | 804.60 | 5.71% | 1,125.09 | −174.75 |
+| Same weekday one week earlier | 1,179.41 | 8.76% | 1,636.62 | +6.91 |
 
-MAE averages the size of each miss. RMSE gives larger misses more weight. MAPE expresses the average miss as a percentage of each day’s measured peak. Bias averages forecast minus actual, so a negative value means the model tended to predict too little.
+Root mean squared error (RMSE) gives larger misses more weight. Bias averages forecast minus actual, so a negative value indicates a tendency to forecast too little.
 
-On the **306 days at or above 13,784 MW**, persistence had an MAE of 528.91 MW versus 549.29 MW for linear regression. The threshold came from the highest 10% of eligible development loads. Growth made it much more common in the later period. Only three test dates qualified as extremely hot, too few for a reliable comparison. [Scores by season and event](reports/final_model_comparison.csv) · [Daily predictions](reports/test_predictions.csv)
+Linear regression reduced MAE by 2.23% relative to persistence overall. On the 306 days at or above 13,784 MW, persistence had the smaller error, 528.91 MW versus 549.29 MW. That reversal motivated a closer look at what makes a forecast useful for planning. [Final evaluation](reports/final_evaluation.md) · [Scores by season and event](reports/final_model_comparison.csv)
 
-### How uncertain were the forecasts?
+## Phase II experiments
 
-For each date, I ranked persistence’s available absolute errors from the previous 365-day window ending two days before the target. I used the corresponding error size above and below the point forecast to form each interval. Coverage measures how often the actual peak fell inside the interval. Width measures the distance between its endpoints.
+After the original test, I returned to development data to investigate whether models could learn **how much the peak would change**. For example, a predicted change of −300 MW converts a 12,000 MW persistence forecast into 11,700 MW. This approach is called residual modelling.
 
-| Target coverage | Observed coverage on 476 test days | Average full width | Coverage on 306 high-load days |
+I used five annual walk-forward folds. The first trained on data from 2014 through 30 December 2017 and forecast 2018. Each January, I advanced the training cutoff by one year and fitted preprocessing inside that fold. All methods below share 1,749 measured days from 2018–2022. The original test and Phase II cover different years. Compare models within each table. [Walk-forward protocol](docs/phase_ii_protocol.md)
+
+| Development experiment | MAPE | MAE (MW) |
+|---|---:|---:|
+| Persistence | 4.6287% | 506.86 |
+| [II-A/B · Elastic Net with extended load history](reports/phase_ii_analysis.md) | 4.5675% | 503.97 |
+| [II-C · CatBoost with extended load history](reports/phase_iic_analysis.md) | 4.5639% | 502.50 |
+| [II-D · Elastic Net with three years of training data](reports/phase_iid_analysis.md) | 4.5293% | 498.30 |
+| [II-E · Ensemble with learned weights](reports/phase_iie_weights.csv) | 4.5018% | 494.11 |
+| [II-E · Equal-weight ensemble](reports/phase_iie_analysis.md) | **4.4855%** | **492.85** |
+
+**The effect of training history depended on the model.** I compared eight learners across expanding, three-year, five-year and recency-weighted training. Elastic Net performed best with three years, CatBoost with five. Giving recent observations more weight improved only two of the eight models over expanding training.
+
+**Equal weights beat learned weights.** I averaged five forecasts with 20% weight each. The ensemble combines persistence, Elastic Net and Ridge trained on three years, and CatBoost and XGBoost trained on five years. For comparison, I fitted nonnegative weights summing to one using only earlier walk-forward errors. Both methods started with equal weights in 2018. The simple average reduced MAE by 14.02 MW versus persistence and improved both metrics in every fold. The margin varied from just 0.60 MW in 2020 to 37.62 MW in 2021. The individual models’ [error correlations](reports/phase_iie_correlations.csv) ranged from 0.92 to 0.99, suggesting that they often missed in the same direction.
+
+### Weather and the forecast deadline
+
+In [Phase II-F](reports/phase_iif_analysis.md), I trained a regression to predict the equal-weight ensemble’s remaining error. Inputs included mean temperature, degrees above 25 °C and two-day changes in both measures. Jaipur, Jodhpur, Kota, Bikaner, Udaipur and Ajmer received equal weight.
+
+| Comparison on the same 629 dates in 2021–2022 | MAPE | MAE (MW) |
+|---|---:|---:|
+| Equal-weight ensemble | 5.0722% | 604.28 |
+| Add the average past error | 5.0362% | 597.83 |
+| Adjust using archived GFS temperature forecasts | 4.5742% | 547.35 |
+| Adjust using realised ERA5 temperature, retrospective | 4.3297% | 517.66 |
+
+The archived forecasts reduced MAE by 56.93 MW on these dates. The archive combines hourly values without enough publication evidence to establish which runs were available by 6 PM. ERA5 reconstructs conditions after the event. **Verified day-ahead performance with weather remains an open question.** [Forecast availability audit](reports/operational_forecast_analysis.md) · [Weather results](reports/phase_iif_results.csv)
+
+## Uncertainty and high-load risk
+
+I ranked absolute persistence errors over the previous 365 calendar days ending two days before each target. I added and subtracted the selected error size to form an interval. Coverage is the share of measured peaks inside the bounds. Width is the distance between them.
+
+| Target coverage | Observed on 476 test days | Mean width | Coverage on 306 high-load days |
 |---|---:|---:|---:|
 | 80% | 81.51% (388/476) | 2,132 MW | 87.91% |
 | 90% | 90.76% (432/476) | 3,073 MW | 95.10% |
 | 95% | 94.12% (448/476) | 3,932 MW | 97.39% |
 
-Moving from 80% to 90% captured **44 additional peaks** and widened the interval by an average of 940 MW. On the 628 matched validation dates, the 90% interval covered 89.81% of peaks with an average width of 2,631 MW. Coverage stayed close to its target on the final dates, but the range needed to cover those peaks grew wider. Changes in load patterns can affect future coverage.
+Moving from 80% to 90% covered 44 additional peaks at the cost of roughly 940 MW in extra width. [Interval results](reports/final_uncertainty_results.csv) · [95% comparison](reports/final_persistence_interval_results.csv)
 
-The 90% interval and risk analysis extend the earlier 80% and 95% evaluation on the same historical period. I kept the rules fixed throughout scoring. [Validation results](reports/uncertainty_results.csv) · [Original 80% and 95% results](reports/final_persistence_interval_results.csv) · [Final 80% and 90% results](reports/final_uncertainty_results.csv)
+To study high-load risk, I added each past signed error to the central forecast and counted how often those scenarios crossed a threshold. The historical 90th percentile of 13,784 MW was exceeded on 64.29% of matched dates as load grew. A rolling seasonal threshold was exceeded on 39.71%.
 
-### How often did peaks exceed a high-load threshold?
+The average scenario share above an illustrative 15,000 MW limit was 47.88%, close to the observed 47.27%. Yet on 31 days in the 60–80% band, the average share was 74.78% and the observed rate was 64.52%. This gap limits confidence in daily probability estimates. [Risk analysis](reports/final_risk_analysis.md) · [Calibration by band](reports/final_risk_calibration.csv)
 
-For each day, I added each available past error (measured peak minus forecast) to the persistence forecast. The **scenario share** is the fraction of those possible peaks above a threshold. To check calibration, I compared the average share with how often the measured peak actually crossed that threshold.
+## Economic optimisation
 
-| Threshold | Mean scenario share | Observed rate on 476 matched dates |
-|---|---:|---:|
-| Final development threshold, 13,784 MW | 64.47% | 64.29% (306 days) |
-| Earlier validation threshold, 11,840.5 MW | 87.70% | 88.87% (423 days) |
-| Same season over the preceding three years, 90th percentile | 39.43% | 39.71% (189 days) |
-| Illustrative capacity, 15,000 MW | 47.88% | 47.27% (225 days) |
+How should a planner respond if one MW of insufficient capacity costs five times as much as one excess MW? I compared three plans derived from persistence on 483 measured days in the original test period. Seven additional days qualified because these plans needed fewer inputs than the four-model comparison.
 
-The two fixed thresholds came from the 90th percentile of eligible loads through 2022 and 2020 respectively. As load grew, even the seasonal threshold was exceeded on nearly four in ten days.
+For planned capacity $Q$ and measured peak $D$, I scored each daily peak as one event. The excess penalty $C_o$ and insufficiency penalty $C_u$ are hypothetical cost units per MW per event.
 
-**The overall averages hide calibration gaps.** On the 31 days when the capacity scenario share fell between 60% and 80%, it averaged 74.78%. The peak crossed 15,000 MW on only 20 of those days (64.52%). These small groups limit confidence in daily probabilities. The 15,000 MW line is hypothetical. Estimating actual shortage risk would require verified available supply and a measure of demand including unmet load. [Risk analysis](reports/final_risk_analysis.md) · [Calibration by band](reports/final_risk_calibration.csv)
+$$
+L(Q,D) = C_o\max(Q-D,0) + C_u\max(D-Q,0)
+$$
 
-## Follow-up research on rapid changes
+The central plan uses persistence directly. The fixed reserve adds 5%. The quantile plan chooses the point in the historical error scenarios where the expected cost of extra capacity balances the expected penalty it avoids. The required fraction is $q=C_u/(C_u+C_o)$. With a 5:1 penalty ratio, that is the 83.3rd percentile.
 
-After the original final evaluation, I returned to the **2021–2022 validation dates** to investigate a different modelling question. Could a tree model predict how much to add to the latest peak? This is called residual modelling. A predicted change of −300 MW would turn a 12,000 MW persistence forecast into 11,700 MW.
+| Insufficient to excess penalty | Central plan | Fixed 5% reserve | Quantile plan |
+|---|---:|---:|---:|
+| 1:1 | 100% | 142.02% | 99.98% |
+| 2:1 | 100% | 104.88% | 89.51% |
+| 5:1 | 100% | 68.30% | 64.07% |
+| 10:1 | 100% | 51.85% | 46.56% |
 
-| Validation experiment | All 628 days, MAE (MW) | 123 large-change days, MAE (MW) |
-|---|---:|---:|
-| Persistence | 588.19 | 1,128.45 |
-| Ridge regression | 596.76 | **1,036.76** |
-| XGBoost predicting the peak directly | 943.52 | 1,134.41 |
-| XGBoost predicting the change with the same inputs | 616.08 | 1,053.89 |
-| Residual XGBoost with recent load changes and trend | **576.89** | 1,068.75 |
-| Residual Random Forest with recent load changes and trend | 597.45 | 1,052.45 |
+Each row expresses simulated cost relative to the central plan at that ratio. At 5:1, the quantile plan reduced the penalty by **35.93%** and had fewer exceedances than the fixed reserve (73 versus 77). With equal penalties, its 0.02% advantage reversed on the 476 matched dates. At 10:1, the lower penalty came with substantial excess capacity, averaging 1,126 MW versus 320 MW for the central plan.
 
-A large change was a daily move of at least 622.2 MW in either direction, based on the training distribution. Residual XGBoost with recent load features improved on persistence by 1.92% overall, but that lead reversed in 2022. Ridge performed best among these methods on large-change days. These follow-up experiments still need independent evaluation. [Tree model comparison](reports/ml_analysis.md) · [Residual experiments](reports/ml_change_analysis.md)
+These are simulated trade-offs. Daily peaks provide no shortage duration, hourly procurement prices or verified supply constraints. The results cannot establish financial savings or predict outages. [Economic protocol](docs/economic_protocol.md) · [Derivation](reports/economic_analysis.md) · [Final comparison](reports/final_economic_analysis.md) · [Full results](reports/final_economic_simulation.csv)
 
-**Retrospective weather result.** A residual Random Forest using realised temperature changes and deviation from the historical monthly average achieved 503.99 MW validation MAE. No archived Jaipur forecast in the final period met the trial’s requirement for verified receipt before 6 PM. The retrospective result therefore leaves an open question about how much forecast weather helps in practice.
+## Research limitations
 
-## Prospective trial
+- **Independent evaluation.** Earlier development scores informed the Phase II shortlist. The original test period has already been examined. New candidates need fresh observations. The goal of pooled MAPE below 4% remains unmet.
+- **Availability.** Historical load delivery times are unknown. A late report can change the latest eligible input. Archived weather also requires evidence that the forecast was published before the decision.
+- **Changing conditions.** Growth can make historical thresholds common and alter interval coverage. Only three original matched test dates qualified as extremely hot, too few for a reliable comparison.
 
-The 90-day trial runs from **14 December 2026 to 13 March 2027**. GridMind records when each official load report and named weather forecast arrives, saves each prediction before the deadline and records missed issues. It compares persistence with an experimental Jaipur temperature regression trained using historical weather. [Trial protocol](docs/prospective_trial.md) · [Grid-India daily reports](https://grid-india.in/en/reports/daily-psp-report)
+### Prospective trial
 
-**Progress as of 15 December 2026** · Two paired forecasts issued, one measured outcome and one missed deadline.
+The [90-day trial](docs/prospective_trial.md) runs from 14 December 2026 through 13 March 2027. It compares persistence with a separate Jaipur weather regression. It records the receipt times of [Grid-India reports](https://grid-india.in/en/reports/daily-psp-report) and named weather runs, preserves issued forecasts and counts missed deadlines.
 
-| Target date | Status | Result |
-|---|---|---|
-| 14 Dec | Scored | Rajasthan supplied a peak of 17,832 MW. Persistence overpredicted by 735 MW and the Jaipur model by 32 MW. |
-| 15 Dec | Missed | Neither forecast was issued by the deadline. The gap remains in the record. |
-| 16 Dec | Issued before cutoff | Persistence predicted 17,832 MW and Jaipur predicted 17,191 MW. The outcome is pending. |
-
-One scored day is insufficient to rank the models. The trial has **1 of the 30 verified errors** required to issue persistence intervals and risk scenarios. Coverage, width and calibration remain pending. The seasonal scenario also requires three years of verified same-season reports. Each successful collection refreshes the scores using the first received outcome and flags later revisions. Earlier forecasts remain unchanged. [Trial records and outcomes](docs/research_log.md)
+At the 16 December 2026 check, two paired forecasts had been issued, one had a measured outcome and one deadline had been missed. One outcome is insufficient to rank the models. Intervals and risk scenarios require 30 verified errors. The Phase II ensemble has yet to undergo prospective evaluation. [Trial log](docs/research_log.md)
 
 ## Reproducing the research
 
@@ -120,7 +140,7 @@ py -3.11 -m venv .venv
 ```
 
 <details>
-<summary>Prepare the data and reproduce the development experiments</summary>
+<summary>Prepare the data and reproduce the historical experiments</summary>
 
 Download the five electricity tables from [Hunt and Bloomfield’s Zenodo archive](https://zenodo.org/records/14983362). Place these files in `data/raw/electricity/` with their original names.
 
@@ -146,12 +166,32 @@ $python = ".\.venv\Scripts\python.exe"
 & $python scripts/06_train_changes.py
 & $python scripts/10_evaluate_uncertainty.py --capacity-mw 15000
 & $python scripts/10_final_uncertainty.py
-& $python -m pytest -q
+& $python scripts/11_economic_simulation.py
+& $python scripts/11_economic_simulation.py --final
 ```
 
-The uncertainty scripts use the prepared electricity data and the archived [test predictions](reports/test_predictions.csv). The capacity option applies to validation. The final script keeps the published thresholds fixed. The full test suite checks generated datasets and fitted pipelines. Any further model selection requires fresh independent observations.
+The uncertainty scripts use the prepared electricity data and the archived [test predictions](reports/test_predictions.csv). The capacity option applies to validation. The final script keeps the published thresholds fixed. The economic simulation uses persistence and its signed errors. The default run scores 2021–2022 and `--final` replays the published 2023–2024 scenarios.
 
-With a local trial ledger, run `python scripts/11_prospective_trial.py score` to refresh the summaries from saved receipts. The [trial guide](docs/prospective_trial.md) covers collecting time-stamped inputs and issuing live forecasts.
+</details>
+
+<details>
+<summary>Reproduce Phase II with development data</summary>
+
+After preparing the electricity calendar, run the scripts in order. Each stage reuses earlier walk-forward predictions. Phase II-F also needs the combined weather calendar. Script 07 downloads the [Open-Meteo archive](https://open-meteo.com/en/docs/previous-runs-api) and reuses cached files when available. Archive coverage may change.
+
+```powershell
+$python = ".\.venv\Scripts\python.exe"
+& $python scripts/12_phase_ii.py
+& $python scripts/13_phase_iic.py
+& $python scripts/14_phase_iid.py
+& $python scripts/15_phase_iie.py
+& $python scripts/07_download_archived_forecasts.py
+& $python scripts/16_phase_iif.py
+```
+
+Run `& $python -m pytest -q` after generating the required local datasets and fitted pipelines. The [tests](tests/) cover forecast timing, feature calculations, ensemble weights and economic loss.
+
+With a local trial ledger, run `& $python scripts/11_prospective_trial.py score` to refresh the summaries from saved receipts. The [trial guide](docs/prospective_trial.md) covers collecting time-stamped inputs and issuing live forecasts.
 
 </details>
 
